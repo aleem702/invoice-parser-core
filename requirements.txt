@@ -1,0 +1,4 @@
+google-genai
+python-dateutil
+Pillow
+argparse
