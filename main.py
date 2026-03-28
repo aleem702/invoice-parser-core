@@ -2,6 +2,16 @@ import argparse
 import json
 import os
 import sys
+import logging
+
+# Configure professional logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    datefmt='%H:%M:%S'
+)
+logger = logging.getLogger("InvoiceParser")
+
 from invoice_parser.client import InvoiceParserClient
 from invoice_parser.audit import validate_and_audit
 
@@ -17,21 +27,21 @@ def main():
         print(f"Error: File not found: {args.file}")
         sys.exit(1)
 
-    print(f"[*] Initializing Parser Client...")
+    logger.info(f"Initialized Parser Client.")
     try:
         client = InvoiceParserClient(api_key=args.api_key)
     except ValueError as e:
-        print(f"Error: {e}")
+        logger.error(f"Initialization Failed: {e}")
         sys.exit(1)
 
-    print(f"[*] Extracting data from {args.file} using AI...")
+    logger.info(f"Extracting data from {args.file} using AI...")
     raw_data = client.extract(args.file)
     
     if not raw_data:
-        print("Error: AI returned empty response.")
+        logger.error("AI returned empty response.")
         sys.exit(1)
 
-    print(f"[*] Performing Forensic Audit & Math Validation...")
+    logger.info(f"Performing Forensic Audit & Math Validation...")
     audited_data = validate_and_audit(raw_data)
 
     output = json.dumps(audited_data, indent=2)
